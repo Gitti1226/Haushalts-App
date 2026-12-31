@@ -1,0 +1,13 @@
+<resources>
+    <string name="app_name">Haushalts App</string>
+    <string name="settings">Einstellungen</string>
+    <string name="today_and_upcoming">Heute und anstehend</string>
+    <string name="back">Zurück</string>
+    <string name="save_settings">Speichern</string>
+    <string name="export_backup">Datensicherung exportieren</string>
+    <string name="import_backup">Daten wiederherstellen</string>
+    <string name="names_header">Namen</string>
+    <string name="bath_rotation_start">Startperson Baddienst</string>
+    <string name="dishwasher_rotation_start">Startperson Geschirrspüler</string>
+    <string name="backup_hint">Die Sicherung wird als JSON-Datei gespeichert und kann später wieder importiert werden.</string>
+</resources>

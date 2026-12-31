@@ -1,0 +1,157 @@
+package com.haushaltsapp
+
+import android.content.Intent
+import android.graphics.Color
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
+import android.os.Bundle
+import android.view.Gravity
+import android.widget.Button
+import android.widget.LinearLayout
+import android.widget.TextView
+import android.widget.Toast
+import androidx.appcompat.app.AppCompatActivity
+import com.haushaltsapp.data.HouseholdStore
+import com.haushaltsapp.domain.HouseholdPlanner
+import com.haushaltsapp.domain.TaskKind
+import com.haushaltsapp.domain.TaskView
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+
+class MainActivity : AppCompatActivity() {
+    private lateinit var store: HouseholdStore
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_main)
+        store = HouseholdStore(this)
+        findViewById<Button>(R.id.settings_button).setOnClickListener {
+            startActivity(Intent(this, SettingsActivity::class.java))
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        renderTasks()
+    }
+
+    private fun renderTasks() {
+        val container = findViewById<LinearLayout>(R.id.tasks_container)
+        container.removeAllViews()
+        val today = LocalDate.now()
+        findViewById<TextView>(R.id.date_text).text = today.format(DateTimeFormatter.ofPattern("EEEE, dd.MM.yyyy"))
+        val planner = HouseholdPlanner(store.loadState(), today)
+        planner.tasks().forEach { task ->
+            container.addView(createTaskCard(task, planner))
+        }
+    }
+
+    private fun createTaskCard(task: TaskView, planner: HouseholdPlanner): LinearLayout {
+        val card = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(16), dp(16), dp(16), dp(16))
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { setMargins(0, 0, 0, dp(12)) }
+            background = GradientDrawable().apply {
+                setColor(Color.parseColor(if (task.highlight) "#FFF8E1" else "#FFFFFF"))
+                cornerRadius = dp(16).toFloat()
+                setStroke(dp(1), Color.parseColor(if (task.highlight) "#E0A800" else "#E5E7EB"))
+            }
+        }
+
+        val header = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            )
+        }
+        val personChip = TextView(this).apply {
+            text = task.personName
+            textSize = 14f
+            setTextColor(contrastingTextColor(task.colorHex))
+            setPadding(dp(12), dp(6), dp(12), dp(6))
+            background = GradientDrawable().apply {
+                setColor(Color.parseColor(task.colorHex))
+                cornerRadius = dp(12).toFloat()
+            }
+        }
+        val title = TextView(this).apply {
+            text = task.title
+            textSize = 20f
+            setTextColor(Color.parseColor("#1F2937"))
+            setTypeface(Typeface.DEFAULT_BOLD, Typeface.BOLD)
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+                setMargins(dp(12), 0, 0, 0)
+            }
+        }
+        header.addView(personChip)
+        header.addView(title)
+        card.addView(header)
+
+        card.addView(textView(task.statusText, 16f, if (task.completed) GREEN else DARK, task.highlight))
+        card.addView(textView(task.dateText, 14f, GRAY))
+        if (task.completed) {
+            card.addView(textView("✓ Erledigt", 18f, GREEN, true))
+        }
+        task.lastCompletedPersonName?.let { name ->
+            card.addView(textView("✓ Zuletzt erledigt von $name", 16f, GREEN, true))
+        }
+
+        val action = Button(this).apply {
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { setMargins(0, dp(12), 0, 0) }
+            when {
+                task.canComplete -> {
+                    text = if (task.kind == TaskKind.DISHWASTER) "Spülgang erledigt" else "Erledigen"
+                    setOnClickListener {
+                        store.saveState(planner.complete(task))
+                        Toast.makeText(this@MainActivity, "Super gemacht!", Toast.LENGTH_SHORT).show()
+                        renderTasks()
+                    }
+                }
+                task.completed -> {
+                    text = "✓ Erledigt"
+                    isEnabled = false
+                }
+                else -> {
+                    text = "Noch nicht fällig"
+                    isEnabled = false
+                }
+            }
+        }
+        card.addView(action)
+        return card
+    }
+
+    private fun textView(text: String, size: Float, color: Int, bold: Boolean = false): TextView =
+        TextView(this).apply {
+            this.text = text
+            textSize = size
+            setTextColor(color)
+            if (bold) setTypeface(Typeface.DEFAULT_BOLD, Typeface.BOLD)
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { setMargins(0, dp(6), 0, 0) }
+        }
+
+    private fun contrastingTextColor(colorHex: String): Int {
+        val color = Color.parseColor(colorHex)
+        val luminance = (0.299 * Color.red(color) + 0.587 * Color.green(color) + 0.114 * Color.blue(color)) / 255
+        return if (luminance > 0.6) Color.BLACK else Color.WHITE
+    }
+
+    private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
+
+    private companion object {
+        val GREEN: Int = Color.parseColor("#2E7D32")
+        val DARK: Int = Color.parseColor("#1F2937")
+        val GRAY: Int = Color.parseColor("#5B6472")
+    }
+}
