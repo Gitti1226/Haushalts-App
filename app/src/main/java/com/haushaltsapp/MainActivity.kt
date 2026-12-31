@@ -5,11 +5,13 @@ import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.view.Gravity
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
-import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import com.haushaltsapp.data.HouseholdStore
 import com.haushaltsapp.domain.HouseholdPlanner
@@ -20,6 +22,7 @@ import java.time.format.DateTimeFormatter
 
 class MainActivity : AppCompatActivity() {
     private lateinit var store: HouseholdStore
+    private var feedbackDialog: AlertDialog? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -33,6 +36,11 @@ class MainActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         renderTasks()
+    }
+
+    override fun onDestroy() {
+        feedbackDialog?.dismiss()
+        super.onDestroy()
     }
 
     private fun renderTasks() {
@@ -141,8 +149,31 @@ class MainActivity : AppCompatActivity() {
 
     private fun completeTask(task: TaskView, planner: HouseholdPlanner, completedByPersonId: Int) {
         store.saveState(planner.complete(task, completedByPersonId))
-        Toast.makeText(this, "Super gemacht!", Toast.LENGTH_SHORT).show()
+        showFeedback(task)
         renderTasks()
+    }
+
+    private fun showFeedback(task: TaskView) {
+        feedbackDialog?.dismiss()
+        val feedbackView = TextView(this).apply {
+            text = task.feedbackText
+            textSize = 24f
+            setTextColor(Color.WHITE)
+            gravity = Gravity.CENTER
+            setPadding(dp(24), dp(20), dp(24), dp(20))
+            background = GradientDrawable().apply {
+                setColor(GREEN)
+                cornerRadius = dp(16).toFloat()
+            }
+        }
+        val dialog = AlertDialog.Builder(this)
+            .setView(feedbackView)
+            .setCancelable(true)
+            .create()
+        feedbackDialog = dialog
+        dialog.setOnDismissListener { feedbackDialog = null }
+        dialog.show()
+        Handler(Looper.getMainLooper()).postDelayed({ dialog.dismiss() }, 2500)
     }
 
     private fun textView(text: String, size: Float, color: Int, bold: Boolean = false): TextView =

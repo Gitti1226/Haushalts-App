@@ -30,7 +30,13 @@ data class TaskView(
     val lastCompletedPersonName: String? = null,
     val coveragePersonId: Int? = null,
     val coveragePersonName: String? = null
-)
+) {
+    val feedbackText: String
+        get() = when (kind) {
+            TaskKind.DISHWASTER, TaskKind.BATH -> "Danke das du dich an den Haushaltsaufgaben beteiligst 😊"
+            TaskKind.LAUNDRY, TaskKind.BED -> "super gemacht 👍"
+        }
+}
 
 data class AppState(
     val names: List<String>,

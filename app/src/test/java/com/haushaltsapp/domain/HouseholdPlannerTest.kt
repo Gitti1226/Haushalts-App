@@ -154,6 +154,15 @@ class HouseholdPlannerTest {
         assertTrue(laterTask.canComplete)
     }
 
+    @Test
+    fun feedbackMessagesMatchTaskKind() {
+        val tasks = HouseholdPlanner(AppState.initial(), anchor).tasks()
+        assertEquals("Danke das du dich an den Haushaltsaufgaben beteiligst 😊", tasks.first { it.kind == TaskKind.DISHWASTER }.feedbackText)
+        assertEquals("Danke das du dich an den Haushaltsaufgaben beteiligst 😊", tasks.first { it.kind == TaskKind.BATH }.feedbackText)
+        assertEquals("super gemacht 👍", tasks.first { it.kind == TaskKind.LAUNDRY }.feedbackText)
+        assertEquals("super gemacht 👍", tasks.first { it.kind == TaskKind.BED }.feedbackText)
+    }
+
     private fun personTask(planner: HouseholdPlanner, kind: TaskKind, personId: Int): TaskView =
         planner.tasks().first { it.kind == kind && it.personId == personId }
 }
