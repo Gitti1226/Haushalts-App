@@ -27,7 +27,9 @@ data class TaskView(
     val occurrence: LocalDate?,
     val canComplete: Boolean,
     val highlight: Boolean,
-    val lastCompletedPersonName: String? = null
+    val lastCompletedPersonName: String? = null,
+    val coveragePersonId: Int? = null,
+    val coveragePersonName: String? = null
 )
 
 data class AppState(

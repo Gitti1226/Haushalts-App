@@ -109,11 +109,7 @@ class MainActivity : AppCompatActivity() {
             when {
                 task.canComplete -> {
                     text = if (task.kind == TaskKind.DISHWASTER) "Spülgang erledigt" else "Erledigen"
-                    setOnClickListener {
-                        store.saveState(planner.complete(task))
-                        Toast.makeText(this@MainActivity, "Super gemacht!", Toast.LENGTH_SHORT).show()
-                        renderTasks()
-                    }
+                    setOnClickListener { completeTask(task, planner, task.personId) }
                 }
                 task.completed -> {
                     text = "✓ Erledigt"
@@ -126,7 +122,24 @@ class MainActivity : AppCompatActivity() {
             }
         }
         card.addView(action)
+        task.coveragePersonId?.let { coveragePersonId ->
+            val coverageButton = Button(this).apply {
+                text = "${task.coveragePersonName} übernimmt & erledigt"
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply { setMargins(0, dp(8), 0, 0) }
+                setOnClickListener { completeTask(task, planner, coveragePersonId) }
+            }
+            card.addView(coverageButton)
+        }
         return card
+    }
+
+    private fun completeTask(task: TaskView, planner: HouseholdPlanner, completedByPersonId: Int) {
+        store.saveState(planner.complete(task, completedByPersonId))
+        Toast.makeText(this, "Super gemacht!", Toast.LENGTH_SHORT).show()
+        renderTasks()
     }
 
     private fun textView(text: String, size: Float, color: Int, bold: Boolean = false): TextView =

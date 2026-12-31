@@ -13,9 +13,9 @@ class HouseholdPlanner(
     private val people = state.people()
     private val formatter = DateTimeFormatter.ofPattern("dd.MM.yyyy")
 
-    fun tasks(): List<TaskView> = bedTasks() + listOf(bathTask()) + laundryTasks() + listOf(dishwasherTask())
+    fun tasks(): List<TaskView> = dishwasherTasks() + bedTasks() + listOf(bathTask()) + laundryTasks()
 
-    fun complete(task: TaskView): AppState {
+    fun complete(task: TaskView, completedByPersonId: Int = task.personId): AppState {
         require(task.canComplete) { "Aufgabe kann nicht erledigt werden" }
         return when (task.kind) {
             TaskKind.BED -> state.copy(
@@ -28,10 +28,15 @@ class HouseholdPlanner(
                 val occurrence = requireNotNull(task.occurrence) { "Termin fehlt" }
                 state.copy(bathCompletions = state.bathCompletions + (occurrence to task.personId))
             }
-            TaskKind.DISHWASTER -> state.copy(
-                dishwasherCurrentPersonId = (task.personId + 1) % people.size,
-                dishwasherLastCompletedPersonId = task.personId
-            )
+            TaskKind.DISHWASTER -> {
+                require(
+                    completedByPersonId == task.personId || completedByPersonId == task.coveragePersonId
+                ) { "Diese Person kann den Spülgang nicht erledigen" }
+                state.copy(
+                    dishwasherCurrentPersonId = (completedByPersonId + 1) % people.size,
+                    dishwasherLastCompletedPersonId = completedByPersonId
+                )
+            }
         }
     }
 
@@ -79,23 +84,45 @@ class HouseholdPlanner(
         }
     }
 
-    private fun dishwasherTask(): TaskView {
-        val currentPerson = people[state.dishwasherCurrentPersonId]
+    private fun dishwasherTasks(): List<TaskView> {
+        val currentPersonId = state.dishwasherCurrentPersonId
+        val currentPerson = people[currentPersonId]
+        val nextPersonId = (currentPersonId + 1) % people.size
+        val nextPerson = people[nextPersonId]
         val lastCompletedName = state.dishwasherLastCompletedPersonId?.let { id -> people.getOrNull(id)?.name }
-        return TaskView(
+        val currentTask = TaskView(
             kind = TaskKind.DISHWASTER,
             title = "Geschirrspüler",
             personId = currentPerson.id,
             personName = currentPerson.name,
             colorHex = currentPerson.colorHex,
             completed = false,
-            statusText = "Nächster Spülgang",
-            dateText = "Zuständigkeit wechselt nach jeder Erledigung",
+            statusText = "Jetzt fällig",
+            dateText = "Die nächste Person kann übernehmen",
             occurrence = null,
             canComplete = true,
             highlight = true,
-            lastCompletedPersonName = lastCompletedName
+            lastCompletedPersonName = lastCompletedName,
+            coveragePersonId = nextPerson.id,
+            coveragePersonName = nextPerson.name
         )
+        val upcomingTasks = (1 until people.size).map { offset ->
+            val person = people[(currentPersonId + offset) % people.size]
+            TaskView(
+                kind = TaskKind.DISHWASTER,
+                title = "Geschirrspüler",
+                personId = person.id,
+                personName = person.name,
+                colorHex = person.colorHex,
+                completed = false,
+                statusText = "Später in der Rotation",
+                dateText = "Offene Aufgabe bleibt sichtbar",
+                occurrence = null,
+                canComplete = false,
+                highlight = false
+            )
+        }
+        return listOf(currentTask) + upcomingTasks
     }
 
     private fun recurringTask(

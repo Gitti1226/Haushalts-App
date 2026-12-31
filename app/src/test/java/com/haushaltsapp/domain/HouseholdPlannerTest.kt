@@ -115,6 +115,34 @@ class HouseholdPlannerTest {
         assertEquals(3, planner.tasks().first { it.kind == TaskKind.DISHWASTER }.personId)
     }
 
+    @Test
+    fun dishwasherIsFirstAndLaterTasksRemainVisible() {
+        val tasks = HouseholdPlanner(AppState.initial(), anchor).tasks()
+        assertEquals(TaskKind.DISHWASTER, tasks.first().kind)
+        val dishwasherTasks = tasks.filter { it.kind == TaskKind.DISHWASTER }
+        assertEquals(4, dishwasherTasks.size)
+        assertEquals(listOf(0, 1, 2, 3), dishwasherTasks.map { it.personId })
+        assertTrue(dishwasherTasks.first().canComplete)
+        assertTrue(dishwasherTasks.drop(1).all { !it.canComplete })
+    }
+
+    @Test
+    fun nextPersonCanTakeOverAndOwnerKeepsLaterTask() {
+        val state = AppState.initial().copy(dishwasherCurrentPersonId = 1)
+        val planner = HouseholdPlanner(state, anchor)
+        val current = planner.tasks().first { it.kind == TaskKind.DISHWASTER }
+        assertEquals(1, current.personId)
+        assertEquals(2, current.coveragePersonId)
+        val updated = planner.complete(current, current.coveragePersonId!!)
+        assertEquals(3, updated.dishwasherCurrentPersonId)
+        assertEquals(2, updated.dishwasherLastCompletedPersonId)
+        val afterCompletion = HouseholdPlanner(updated, anchor)
+        val dishwasherTasks = afterCompletion.tasks().filter { it.kind == TaskKind.DISHWASTER }
+        assertEquals(3, dishwasherTasks.first().personId)
+        assertEquals("Lucy", dishwasherTasks.first().lastCompletedPersonName)
+        assertTrue(dishwasherTasks.any { it.personId == 1 && !it.canComplete })
+    }
+
     private fun personTask(planner: HouseholdPlanner, kind: TaskKind, personId: Int): TaskView =
         planner.tasks().first { it.kind == kind && it.personId == personId }
 }

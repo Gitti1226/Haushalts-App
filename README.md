@@ -8,7 +8,7 @@ Native Android-App für die gemeinsame Aufgabenübersicht von Jeremy, Zoey, Lucy
 - Bett beziehen alle 14 Tage ab 03.01.2027, mit unabhängigen Erledigungen
 - Baddienst mit wöchentlicher Rotation ab 03.01.2027
 - Wäsche runterbringen jeden Sonntag für Lucy und Levy unabhängig
-- Geschirrspüler mit automatischer Rotation nach jedem erledigten Spülgang
+- Geschirrspüler immer als erstes, mit Rotation, Übernahme durch die nächste Person und später sichtbaren offenen Aufgaben
 - Ein-Tipp-Erledigung mit grünem Häkchen und positiver Rückmeldung
 - Lokale Speicherung ohne Benutzerkonto oder Netzwerkzugriff
 - Einstellungen für Namen und Rotationsstartpersonen
