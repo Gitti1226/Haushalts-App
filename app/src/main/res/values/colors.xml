@@ -1,0 +1,7 @@
+<resources>
+    <color name="primary">#3568B8</color>
+    <color name="primary_dark">#234E8A</color>
+    <color name="accent">#3568B8</color>
+    <color name="window_background">#F7F9FC</color>
+    <color name="launcher_background">#3568B8</color>
+</resources>
