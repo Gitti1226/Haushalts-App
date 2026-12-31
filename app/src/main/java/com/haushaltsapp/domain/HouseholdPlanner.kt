@@ -13,7 +13,7 @@ class HouseholdPlanner(
     private val people = state.people()
     private val formatter = DateTimeFormatter.ofPattern("dd.MM.yyyy")
 
-    fun tasks(): List<TaskView> = dishwasherTasks() + bedTasks() + listOf(bathTask()) + laundryTasks()
+    fun tasks(): List<TaskView> = dishwasherTasks() + listOf(bathTask()) + laundryTasks() + bedTasks()
 
     fun complete(task: TaskView, completedByPersonId: Int = task.personId): AppState {
         require(task.canComplete) { "Aufgabe kann nicht erledigt werden" }

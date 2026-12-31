@@ -127,6 +127,12 @@ class HouseholdPlannerTest {
     }
 
     @Test
+    fun bedsAreLast() {
+        val tasks = HouseholdPlanner(AppState.initial(), anchor).tasks()
+        assertTrue(tasks.takeLast(4).all { it.kind == TaskKind.BED })
+    }
+
+    @Test
     fun nextPersonCanTakeOverAndOwnerKeepsLaterTask() {
         val state = AppState.initial().copy(dishwasherCurrentPersonId = 1)
         val planner = HouseholdPlanner(state, anchor)

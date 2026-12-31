@@ -4,7 +4,7 @@ Native Android-App für die gemeinsame Aufgabenübersicht von Jeremy, Zoey, Lucy
 
 ## Funktionen
 
-- Farbliche Zuordnung der vier Personen
+- Aufgabenfelder immer in der jeweiligen Personenfarbe; „Bett beziehen“ steht unten
 - Bett beziehen alle 14 Tage ab 03.01.2027, mit unabhängigen Erledigungen
 - Baddienst mit wöchentlicher Rotation ab 03.01.2027
 - Wäsche runterbringen jeden Sonntag für Lucy und Levy unabhängig

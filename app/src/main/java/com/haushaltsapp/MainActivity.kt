@@ -47,6 +47,9 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun createTaskCard(task: TaskView, planner: HouseholdPlanner): LinearLayout {
+        val cardColor = Color.parseColor(task.colorHex)
+        val cardTextColor = contrastingTextColor(task.colorHex)
+        val successColor = if (cardTextColor == Color.BLACK) GREEN else Color.parseColor("#81C784")
         val card = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(16), dp(16), dp(16), dp(16))
@@ -55,9 +58,9 @@ class MainActivity : AppCompatActivity() {
                 LinearLayout.LayoutParams.WRAP_CONTENT
             ).apply { setMargins(0, 0, 0, dp(12)) }
             background = GradientDrawable().apply {
-                setColor(Color.parseColor(if (task.highlight) "#FFF8E1" else "#FFFFFF"))
+                setColor(cardColor)
                 cornerRadius = dp(16).toFloat()
-                setStroke(dp(1), Color.parseColor(if (task.highlight) "#E0A800" else "#E5E7EB"))
+                setStroke(if (task.highlight) dp(2) else dp(1), cardTextColor)
             }
         }
 
@@ -72,17 +75,17 @@ class MainActivity : AppCompatActivity() {
         val personChip = TextView(this).apply {
             text = task.personName
             textSize = 14f
-            setTextColor(contrastingTextColor(task.colorHex))
+            setTextColor(cardColor)
             setPadding(dp(12), dp(6), dp(12), dp(6))
             background = GradientDrawable().apply {
-                setColor(Color.parseColor(task.colorHex))
+                setColor(cardTextColor)
                 cornerRadius = dp(12).toFloat()
             }
         }
         val title = TextView(this).apply {
             text = task.title
             textSize = 20f
-            setTextColor(Color.parseColor("#1F2937"))
+            setTextColor(cardTextColor)
             setTypeface(Typeface.DEFAULT_BOLD, Typeface.BOLD)
             layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
                 setMargins(dp(12), 0, 0, 0)
@@ -92,13 +95,13 @@ class MainActivity : AppCompatActivity() {
         header.addView(title)
         card.addView(header)
 
-        card.addView(textView(task.statusText, 16f, if (task.completed) GREEN else DARK, task.highlight))
-        card.addView(textView(task.dateText, 14f, GRAY))
+        card.addView(textView(task.statusText, 16f, if (task.completed) successColor else cardTextColor, task.highlight))
+        card.addView(textView(task.dateText, 14f, cardTextColor))
         if (task.completed) {
-            card.addView(textView("✓ Erledigt", 18f, GREEN, true))
+            card.addView(textView("✓ Erledigt", 18f, successColor, true))
         }
         task.lastCompletedPersonName?.let { name ->
-            card.addView(textView("✓ Zuletzt erledigt von $name", 16f, GREEN, true))
+            card.addView(textView("✓ Zuletzt erledigt von $name", 16f, successColor, true))
         }
 
         val action = Button(this).apply {
@@ -164,7 +167,5 @@ class MainActivity : AppCompatActivity() {
 
     private companion object {
         val GREEN: Int = Color.parseColor("#2E7D32")
-        val DARK: Int = Color.parseColor("#1F2937")
-        val GRAY: Int = Color.parseColor("#5B6472")
     }
 }
