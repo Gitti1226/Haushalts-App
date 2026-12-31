@@ -13,7 +13,7 @@ class HouseholdPlanner(
     private val people = state.people()
     private val formatter = DateTimeFormatter.ofPattern("dd.MM.yyyy")
 
-    fun tasks(): List<TaskView> = dishwasherTasks() + listOf(bathTask()) + laundryTasks() + bedTasks()
+    fun tasks(): List<TaskView> = listOf(dishwasherTask()) + listOf(bathTask()) + laundryTasks() + bedTasks()
 
     fun complete(task: TaskView, completedByPersonId: Int = task.personId): AppState {
         require(task.canComplete) { "Aufgabe kann nicht erledigt werden" }
@@ -84,13 +84,13 @@ class HouseholdPlanner(
         }
     }
 
-    private fun dishwasherTasks(): List<TaskView> {
+    private fun dishwasherTask(): TaskView {
         val currentPersonId = state.dishwasherCurrentPersonId
         val currentPerson = people[currentPersonId]
         val nextPersonId = (currentPersonId + 1) % people.size
         val nextPerson = people[nextPersonId]
         val lastCompletedName = state.dishwasherLastCompletedPersonId?.let { id -> people.getOrNull(id)?.name }
-        val currentTask = TaskView(
+        return TaskView(
             kind = TaskKind.DISHWASTER,
             title = "Geschirrspüler",
             personId = currentPerson.id,
@@ -106,23 +106,6 @@ class HouseholdPlanner(
             coveragePersonId = nextPerson.id,
             coveragePersonName = nextPerson.name
         )
-        val upcomingTasks = (1 until people.size).map { offset ->
-            val person = people[(currentPersonId + offset) % people.size]
-            TaskView(
-                kind = TaskKind.DISHWASTER,
-                title = "Geschirrspüler",
-                personId = person.id,
-                personName = person.name,
-                colorHex = person.colorHex,
-                completed = false,
-                statusText = "Später in der Rotation",
-                dateText = "Offene Aufgabe bleibt sichtbar",
-                occurrence = null,
-                canComplete = false,
-                highlight = false
-            )
-        }
-        return listOf(currentTask) + upcomingTasks
     }
 
     private fun recurringTask(
